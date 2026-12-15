@@ -124,6 +124,7 @@ def ws(tmp_path, monkeypatch):
     home = (tmp_path / "home").resolve()
     (home / ".localharness").mkdir(parents=True)
     monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setenv("USERPROFILE", str(home))
     monkeypatch.setenv("LOCALHARNESS_DIR", str(home / ".localharness"))
     workspace = (home / "proj").resolve()
     workspace.mkdir()
@@ -265,6 +266,7 @@ def test_the_harness_config_dir_is_protected_but_its_runtime_store_is_exempt(tmp
     store = workspace / "runtime"
     store.mkdir(parents=True)
     monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setenv("USERPROFILE", str(home))
     monkeypatch.setenv("LOCALHARNESS_DIR", str(store))
     ctx = make_ctx(workspace)
 
@@ -726,7 +728,7 @@ def test_the_verifiers_repro_asks_once_with_both_signatures(ws, tmp_path):
     """The exact command from VERIFICATION-A, through the REAL classifier."""
     pytest.importorskip("localharness.agent.shell_classify")
     outside = (tmp_path / "x").resolve()
-    command = f"mkdir -p {outside}/y ; touch {outside}/y/f"
+    command = f"mkdir -p {outside.as_posix()}/y ; touch {outside.as_posix()}/y/f"
     request = evaluate("bash_exec", {"command": command}, SHELL_META, make_ctx(ws), SETTINGS).request
     assert request.grantable is True
     signatures = {k for klass, k in request.grant_keys if klass == "shell-unfamiliar"}
